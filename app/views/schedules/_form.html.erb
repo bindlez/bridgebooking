@@ -1,0 +1,38 @@
+<%= form_with(model: schedule, class: "space-y-4") do |f| %>
+
+  <% if schedule.errors.any? %>
+    <div class="bg-red-100 text-red-700 p-3 rounded">
+      <ul>
+        <% schedule.errors.full_messages.each do |msg| %>
+          <li>• <%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.label :date, class: "block font-medium" %>
+    <%= f.date_field :date,
+          class: "mt-1 w-full border rounded px-3 py-2" %>
+  </div>
+
+  <div class="grid grid-cols-2 gap-4">
+    <div>
+      <%= f.label :pickup_time, class: "block font-medium" %>
+      <%= f.time_field :pickup_time,
+            class: "mt-1 w-full border rounded px-3 py-2" %>
+    </div>
+
+    <div>
+      <%= f.label :dropoff_time, class: "block font-medium" %>
+      <%= f.time_field :dropoff_time,
+            class: "mt-1 w-full border rounded px-3 py-2" %>
+    </div>
+  </div>
+
+  <div>
+    <%= f.submit "Save Appointment",
+          class: "bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700" %>
+  </div>
+
+<% end %>
