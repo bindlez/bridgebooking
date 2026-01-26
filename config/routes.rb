@@ -13,4 +13,27 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   # root "posts#index"
+
+  # namespace :admin do
+  #   root "dashboard#index"
+  #   resources :schedules, only: [:index, :show, :edit, :update, :destroy]
+  #   resources :users, only: [:index, :show]
+  # end  
+
+  # Admin namespace
+  namespace :admin do
+    root to: "schedules#index"
+    resources :schedules
+  end
+
+  # Dynamic root path
+  root to: redirect { |params, request|
+    user = request.env['warden'].user  # Devise gives us current user here
+    if user&.admin?
+      '/admin'
+    else
+      '/schedules'
+    end
+  }  
+
 end

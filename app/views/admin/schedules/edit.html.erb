@@ -1,0 +1,20 @@
+<div class="max-w-xl mx-auto p-6 bg-white rounded shadow">
+  <h2 class="text-xl font-bold mb-4">Assign Driver</h2>
+
+  <%= form_with model: [:admin, @schedule], class: "space-y-4" do |f| %>
+
+    <div>
+      <%= f.label :driver_id, class: "block font-medium" %>
+      <%= f.collection_select :driver_id,
+            @drivers,
+            :id,
+            :name,
+            { include_blank: "Unassigned" },
+            class: "w-full border rounded px-3 py-2" %>
+    </div>
+
+    <%= f.submit "Save",
+          class: "bg-blue-600 text-white px-4 py-2 rounded" %>
+
+  <% end %>
+</div>

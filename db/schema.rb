@@ -10,20 +10,31 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_23_181111) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_26_103129) do
+  create_table "drivers", force: :cascade do |t|
+    t.boolean "active"
+    t.datetime "created_at", null: false
+    t.string "name"
+    t.string "phone"
+    t.datetime "updated_at", null: false
+  end
+
   create_table "schedules", force: :cascade do |t|
     t.boolean "active"
     t.datetime "created_at", null: false
     t.date "date"
     t.integer "day_of_week"
+    t.integer "driver_id"
     t.time "dropoff_time"
     t.time "pickup_time"
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.index ["driver_id"], name: "index_schedules_on_driver_id"
     t.index ["user_id"], name: "index_schedules_on_user_id"
   end
 
   create_table "users", force: :cascade do |t|
+    t.boolean "admin", default: false
     t.datetime "created_at", null: false
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -35,5 +46,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_23_181111) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  add_foreign_key "schedules", "drivers"
   add_foreign_key "schedules", "users"
 end

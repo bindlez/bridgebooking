@@ -1,5 +1,6 @@
 class Schedule < ApplicationRecord
   belongs_to :user
+  belongs_to :driver, optional: true
 
   # enum :day_of_week, {
   #   sunday: 0,
@@ -11,24 +12,27 @@ class Schedule < ApplicationRecord
   #   saturday: 6
   # }
 
-
   validates :date, presence: true
   validates :pickup_time, :dropoff_time, presence: true
   #validate :dropoff_after_pickup
+  LOCK_HOURS = 23
+  def locked?
+    Time.current >= (date.to_time + pickup_time.seconds_since_midnight - LOCK_HOURS.hours)
+  end
 
   def dropoff_after_pickup
     return if pickup_time.blank? || dropoff_time.blank?
     errors.add(:dropoff_time, "must be after pickup time") if dropoff_time <= pickup_time
   end
 
-  def overnight?
+  def next_day?
     pickup_time.present? &&
       dropoff_time.present? &&
       dropoff_time < pickup_time
   end
 
   def dropoff_date
-    overnight? ? date + 1.day : date
+    next_day? ? date + 1.day : date
   end
 
 end

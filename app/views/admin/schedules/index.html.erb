@@ -1,0 +1,67 @@
+<div class="max-w-6xl mx-auto px-4 py-6">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-3xl font-bold">
+      <%= @date.strftime("%B %Y") %>
+    </h1>
+
+    <div class="space-x-2">
+      <%= link_to "←",
+          schedules_path(month: (@date - 1.month).to_s),
+          class: "px-3 py-2 rounded bg-gray-200 hover:bg-gray-300" %>
+
+      <%= link_to "→",
+          schedules_path(month: (@date + 1.month).to_s),
+          class: "px-3 py-2 rounded bg-gray-200 hover:bg-gray-300" %>
+    </div>
+  </div>
+
+  <!-- Calendar -->
+  <div class="grid grid-cols-7 gap-px bg-gray-300 rounded overflow-hidden">
+    <% %w[Sun Mon Tue Wed Thu Fri Sat].each do |day_name| %>
+      <div class="bg-gray-100 text-center font-semibold py-2">
+        <%= day_name %>
+      </div>
+    <% end %>
+
+    <% calendar_days(@date).each do |day| %>
+      <% schedules_for_day = @schedules[day] || [] %>
+
+      <div class="
+        bg-white min-h-[120px] p-2 relative
+        <%= 'bg-gray-50 text-gray-400' if day.month != @date.month %>
+        <%= 'ring-2 ring-green-400 bg-green-50' if schedules_for_day.any? %>
+      ">
+
+        <!-- Date -->
+        <div class="flex justify-between items-start">
+          <span class="font-bold"><%= day.day %></span>
+
+          <%= link_to "+",
+              new_schedule_path(date: day),
+              class: "text-sm text-blue-500 hover:text-blue-700" %>
+        </div>
+
+        <!-- Day of week (auto) -->
+        <div class="text-xs text-gray-500">
+          <%= day.strftime("%A") %>
+        </div>
+
+        <!-- Appointments -->
+        <% schedules_for_day.each do |schedule| %>
+          <div class="mt-2 text-xs bg-green-500 text-white rounded px-2 py-1">
+            <%= schedule.pickup_time.strftime("%I:%M %p") %>
+            →
+            <%= schedule.dropoff_time.strftime("%I:%M %p") %>
+
+            <% if schedule.next_day? %>
+              <span class="ml-1">↪ next day</span>
+            <% end %>
+          </div>
+        <% end %>
+
+      </div>
+    <% end %>
+  </div>
+</div>

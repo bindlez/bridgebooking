@@ -19,20 +19,21 @@
 
   <!-- Calendar -->
   <div class="grid grid-cols-7 gap-px bg-gray-300 rounded overflow-hidden">
-    <% %w[Sun Mon Tue Wed Thu Fri Sat].each do |day| %>
+    <% %w[Sun Mon Tue Wed Thu Fri Sat].each do |day_name| %>
       <div class="bg-gray-100 text-center font-semibold py-2">
-        <%= day %>
+        <%= day_name %>
       </div>
     <% end %>
 
     <% calendar_days(@date).each do |day| %>
-      <% schedule = @schedules[day] %>
+      <% schedules_for_day = @schedules[day] || [] %>
 
       <div class="
         bg-white min-h-[120px] p-2 relative
         <%= 'bg-gray-50 text-gray-400' if day.month != @date.month %>
-        <%= 'ring-2 ring-green-400 bg-green-50' if schedule %>
+        <%= 'ring-2 ring-green-400 bg-green-50' if schedules_for_day.any? %>
       ">
+
         <!-- Date -->
         <div class="flex justify-between items-start">
           <span class="font-bold"><%= day.day %></span>
@@ -47,22 +48,20 @@
           <%= day.strftime("%A") %>
         </div>
 
-        <!-- Appointment -->
-        <% if schedule %>
+        <!-- Appointments -->
+        <% schedules_for_day.each do |schedule| %>
           <div class="mt-2 text-xs bg-green-500 text-white rounded px-2 py-1">
             <%= schedule.pickup_time.strftime("%I:%M %p") %>
             →
             <%= schedule.dropoff_time.strftime("%I:%M %p") %>
-          </div>
 
-    <% if schedule.overnight? %>
-      <span class="ml-1">↪ next day</span>
-    <% end %>          
+            <% if schedule.next_day? %>
+              <span class="ml-1">↪ next day</span>
+            <% end %>
+          </div>
         <% end %>
-        
+
       </div>
     <% end %>
   </div>
 </div>
-
-
