@@ -30,7 +30,7 @@ Rails.application.routes.draw do
         get :export_csv
       end
     end
-    resources :drivers, only: [:index, :create, :destroy]
+    resources :drivers, only: [:index, :show, :create, :update, :destroy]
   end
 
   # Dynamic root path

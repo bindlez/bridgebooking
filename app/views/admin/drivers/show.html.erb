@@ -1,0 +1,50 @@
+<div class="max-w-7xl mx-auto px-4 py-6">
+
+  <!-- DRIVER INFO -->
+  <div class="bg-white rounded shadow p-6 mb-6">
+    <h1 class="text-3xl font-bold mb-2"><%= @driver.name %></h1>
+
+    <div class="text-gray-600 text-sm">
+      <% if @driver.email.present? %>
+        📧 <%= @driver.email %><br>
+      <% end %>
+
+      <% if @driver.phone.present? %>
+        📞 <%= @driver.phone %>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- FULL SCHEDULE -->
+  <h2 class="text-2xl font-semibold mb-4">Full Schedule</h2>
+
+  <% if @schedules.any? %>
+    <% @schedules.each do |date, schedules| %>
+      <div class="bg-white rounded shadow mb-4 p-4">
+
+        <div class="font-semibold mb-2">
+          <%= date.strftime("%A, %B %d, %Y") %>
+        </div>
+
+        <% schedules.each do |s| %>
+          <div class="border rounded p-3 mb-2 text-sm">
+            <div class="font-semibold">
+              <%= s.pickup_time.strftime("%I:%M %p") %>
+              →
+              <%= s.dropoff_time.strftime("%I:%M %p") %>
+            </div>
+
+            <div class="text-gray-600">
+              Client: <%= s.user.name.presence || s.user.email %>
+              (<%= s.user.email %>)
+            </div>
+          </div>
+        <% end %>
+
+      </div>
+    <% end %>
+  <% else %>
+    <div class="text-gray-400 italic">No scheduled rides</div>
+  <% end %>
+
+</div>

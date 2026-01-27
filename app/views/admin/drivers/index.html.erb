@@ -1,9 +1,9 @@
-<div class="max-w-3xl mx-auto py-6" data-controller="drivers">
+<div class="max-w-4xl mx-auto py-6">
 
-  <h1 class="text-2xl font-bold mb-4">Drivers</h1>
+  <h1 class="text-3xl font-bold mb-6">Drivers</h1>
 
-  <!-- ADD DRIVER -->
-  <form data-action="submit->drivers#create" class="flex gap-2 mb-4">
+  <!-- Add Driver -->
+  <form data-action="submit->drivers#create" class="flex gap-2 mb-6">
     <input
       type="text"
       placeholder="Driver name"
@@ -16,49 +16,27 @@
     </button>
   </form>
 
-  <!-- DRIVER LIST -->
-  <ul data-drivers-target="list" class="divide-y bg-white rounded shadow">
+  <!-- Driver List -->
+  <ul class="divide-y bg-white rounded shadow">
     <% @drivers.each do |driver| %>
-      <li
-        data-id="<%= driver.id %>"
-        class="flex items-center justify-between p-3"
-      >
-        <input
-          type="text"
-          value="<%= driver.name %>"
-          class="border rounded px-2 py-1 text-sm"
-          data-action="blur->drivers#update"
-        >
+      <li class="flex items-center justify-between p-4">
+
+        <div>
+          <div class="font-semibold"><%= driver.name %></div>
+          <%= link_to "View Schedule →",
+              admin_driver_path(driver),
+              class: "text-sm text-blue-600 hover:underline" %>
+        </div>
 
         <button
           data-action="click->drivers#destroy"
+          data-id="<%= driver.id %>"
           class="text-red-600 text-sm"
         >
           Delete
         </button>
+
       </li>
     <% end %>
   </ul>
 </div>
-
-<div class="max-w-3xl mx-auto py-6">
-  <h1 class="text-2xl font-bold mb-4">Drivers</h1>
-
-  <%= form_with url: admin_drivers_path, method: :post, local: true, class: "flex gap-2 mb-4" do %>
-    <input type="text" name="driver[name]" placeholder="Driver name"
-           class="flex-1 border rounded px-3 py-2" required>
-    <button class="bg-blue-600 text-white px-4 rounded">Add</button>
-  <% end %>
-
-  <ul class="divide-y bg-white rounded shadow">
-    <% @drivers.each do |driver| %>
-      <li class="flex items-center justify-between p-3">
-        <div><%= driver.name %></div>
-        <%= button_to "Delete", admin_driver_path(driver),
-                      method: :delete,
-                      class: "text-red-600 text-sm" %>
-      </li>
-    <% end %>
-  </ul>
-</div>
-
