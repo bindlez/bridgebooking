@@ -9,11 +9,11 @@ class ApplicationController < ActionController::Base
     redirect_to root_path, alert: "Not authorized" unless current_user&.admin?
   end  
 
-  def redirect_to_index_for_role
+  def index_path_for_role
     if current_user.admin?
-      redirect_to admin_schedules_path
+      admin_schedules_path
     else
-      redirect_to schedules_path
+      schedules_path
     end
-  end  
+  end 
 end

@@ -21,7 +21,8 @@ class SchedulesController < ApplicationController
   def create
     @schedule = current_user.schedules.build(schedule_params)
     if @schedule.save
-      redirect_to schedules_path, notice: "Schedule created successfully."
+      #redirect_to schedules_path, notice: "Schedule created successfully."
+      redirect_to index_path_for_role, notice: "Schedule updated successfully."
     else
       render :new
     end
@@ -29,8 +30,7 @@ class SchedulesController < ApplicationController
 
   def update
     if @schedule.update(schedule_params)
-      redirect_to schedules_path, notice: "Schedule updated successfully."
-      #redirect_to_index_for_role, notice: "Schedule created successfully."      
+      redirect_to index_path_for_role, notice: "Schedule updated successfully."
     else
       render :edit
     end
