@@ -1,9 +1,14 @@
+<%= link_to "Export CSV", export_csv_admin_schedules_path(format: :csv),
+            class: "bg-green-500 text-white px-4 py-2 rounded" %>
 <div class="max-w-7xl mx-auto px-4 py-6">
 
   <!-- ========================= -->
   <!-- 📱 MOBILE WEEK VIEW -->
   <!-- ========================= -->
   <div class="md:hidden space-y-4">
+    <%# Ensure @week_start and @week_end are set in controller %>
+    <% @week_start ||= params[:date]&.to_date || Date.current.beginning_of_week %>
+    <% @week_end ||= @week_start + 6.days %>
 
     <div class="flex justify-between items-center mb-4">
       <%= link_to "←",
@@ -33,7 +38,7 @@
 
               <div class="font-semibold">
                 <%= schedule.pickup_time.strftime("%I:%M %p") %>
-                →
+                → 
                 <%= schedule.dropoff_time.strftime("%I:%M %p") %>
               </div>
 
@@ -41,13 +46,13 @@
                 Client: <%= schedule.user.email %>
               </div>
 
-              <% if schedule.locked? %>
-                <div class="text-xs text-gray-500 mt-1">🔒 Locked</div>
+              <% unless schedule.locked? %>
+                <div class="text-gray-400 italic mt-1">🔒 Locked</div>
               <% else %>
                 <%= form_with model: schedule,
-                    url: admin_schedule_path(schedule),
-                    method: :patch,
-                    local: true do |f| %>
+                      url: admin_schedule_path(schedule),
+                      method: :patch,
+                      local: true do |f| %>
 
                   <%= f.collection_select :driver_id,
                       @drivers,
@@ -123,7 +128,7 @@
 
               <div class="font-semibold">
                 <%= schedule.pickup_time.strftime("%I:%M %p") %>
-                →
+                → 
                 <%= schedule.dropoff_time.strftime("%I:%M %p") %>
               </div>
 
@@ -135,9 +140,9 @@
                 <div class="text-gray-400 italic mt-1">🔒 Locked</div>
               <% else %>
                 <%= form_with model: schedule,
-                    url: admin_schedule_path(schedule),
-                    method: :patch,
-                    local: true do |f| %>
+                      url: admin_schedule_path(schedule),
+                      method: :patch,
+                      local: true do |f| %>
 
                   <%= f.collection_select :driver_id,
                       @drivers,

@@ -22,9 +22,15 @@ Rails.application.routes.draw do
 
   # Admin namespace
   namespace :admin do
-    root to: "schedules#index"
-    resources :schedules
-    resources :drivers, only: [:index, :create, :update, :destroy]    
+    root to: "schedules#index"    
+    resources :schedules do
+      collection do
+        get :new_batch
+        post :create_batch
+        get :export_csv
+      end
+    end
+    resources :drivers, only: [:index, :create, :destroy]
   end
 
   # Dynamic root path

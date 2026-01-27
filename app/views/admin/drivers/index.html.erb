@@ -40,3 +40,25 @@
     <% end %>
   </ul>
 </div>
+
+<div class="max-w-3xl mx-auto py-6">
+  <h1 class="text-2xl font-bold mb-4">Drivers</h1>
+
+  <%= form_with url: admin_drivers_path, method: :post, local: true, class: "flex gap-2 mb-4" do %>
+    <input type="text" name="driver[name]" placeholder="Driver name"
+           class="flex-1 border rounded px-3 py-2" required>
+    <button class="bg-blue-600 text-white px-4 rounded">Add</button>
+  <% end %>
+
+  <ul class="divide-y bg-white rounded shadow">
+    <% @drivers.each do |driver| %>
+      <li class="flex items-center justify-between p-3">
+        <div><%= driver.name %></div>
+        <%= button_to "Delete", admin_driver_path(driver),
+                      method: :delete,
+                      class: "text-red-600 text-sm" %>
+      </li>
+    <% end %>
+  </ul>
+</div>
+

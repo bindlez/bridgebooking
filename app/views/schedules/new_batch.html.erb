@@ -1,0 +1,49 @@
+<div class="max-w-4xl mx-auto py-6">
+
+  <h1 class="text-2xl font-bold mb-4">Create Batch Schedule</h1>
+
+  <%= form_with url: create_batch_admin_schedules_path, method: :post, local: true do %>
+    <table class="w-full border rounded">
+      <thead>
+        <tr class="bg-gray-100">
+          <th class="p-2 border">User</th>
+          <th class="p-2 border">Date</th>
+          <th class="p-2 border">Pickup Time</th>
+          <th class="p-2 border">Dropoff Time</th>
+          <th class="p-2 border">Driver</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @users.each do |user| %>
+          <tr>
+            <td class="p-2 border"><%= user.email %></td>
+            <td class="p-2 border">
+              <input type="date" name="schedules[][date]" required>
+            </td>
+            <td class="p-2 border">
+              <input type="time" name="schedules[][pickup_time]" required>
+            </td>
+            <td class="p-2 border">
+              <input type="time" name="schedules[][dropoff_time]" required>
+            </td>
+            <td class="p-2 border">
+              <select name="schedules[][driver_id]">
+                <option value="">Unassigned</option>
+                <% @drivers.each do |d| %>
+                  <option value="<%= d.id %>"><%= d.name %></option>
+                <% end %>
+              </select>
+            </td>
+            <input type="hidden" name="schedules[][user_id]" value="<%= user.id %>">
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+
+    <div class="mt-4">
+      <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">
+        Create Schedules
+      </button>
+    </div>
+  <% end %>
+</div>
