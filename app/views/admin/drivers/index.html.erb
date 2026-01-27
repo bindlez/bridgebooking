@@ -1,0 +1,42 @@
+<div class="max-w-3xl mx-auto py-6" data-controller="drivers">
+
+  <h1 class="text-2xl font-bold mb-4">Drivers</h1>
+
+  <!-- ADD DRIVER -->
+  <form data-action="submit->drivers#create" class="flex gap-2 mb-4">
+    <input
+      type="text"
+      placeholder="Driver name"
+      data-drivers-target="newName"
+      class="flex-1 border rounded px-3 py-2"
+      required
+    >
+    <button class="bg-blue-600 text-white px-4 rounded">
+      Add
+    </button>
+  </form>
+
+  <!-- DRIVER LIST -->
+  <ul data-drivers-target="list" class="divide-y bg-white rounded shadow">
+    <% @drivers.each do |driver| %>
+      <li
+        data-id="<%= driver.id %>"
+        class="flex items-center justify-between p-3"
+      >
+        <input
+          type="text"
+          value="<%= driver.name %>"
+          class="border rounded px-2 py-1 text-sm"
+          data-action="blur->drivers#update"
+        >
+
+        <button
+          data-action="click->drivers#destroy"
+          class="text-red-600 text-sm"
+        >
+          Delete
+        </button>
+      </li>
+    <% end %>
+  </ul>
+</div>

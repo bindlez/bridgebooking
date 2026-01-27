@@ -2,16 +2,31 @@ module Admin
   class SchedulesController < ApplicationController
     before_action :require_admin!
 
-    def index
-    @date = params[:month] ? Date.parse(params[:month]) : Date.current
-
-    raw_schedules = Schedule
-        .where(date: @date.beginning_of_month..@date.end_of_month)
-        .includes(:user, :driver)
-        .order(:date, :pickup_time)
-
-    @schedules = raw_schedules.group_by(&:date)
+def index
+  # Month (desktop)
+  @date =
+    if params[:month]
+      Date.parse(params[:month])
+    elsif params[:date]
+      params[:date].to_date
+    else
+      Date.current
     end
+
+  # Month schedules (desktop view)
+  raw_schedules = Schedule
+    .includes(:user, :driver)
+    .where(date: @date.beginning_of_month..@date.end_of_month)
+    .order(:date, :pickup_time)
+
+  @schedules = raw_schedules.group_by(&:date)
+
+  # Week helpers (mobile view)
+  @week_start = @date.beginning_of_week
+  @week_end   = @date.end_of_week
+
+  @drivers = Driver.order(:name)
+end
 
     def edit
       @schedule = Schedule.find(params[:id])
@@ -36,7 +51,7 @@ module Admin
     private
 
     def schedule_params
-      params.require(:schedule).permit(:date, :pickup_time, :dropoff_time, :active)
+      params.require(:schedule).permit(:date, :pickup_time, :dropoff_time, :active, :driver_id)
     end
   end
 end

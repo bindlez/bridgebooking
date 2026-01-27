@@ -24,6 +24,7 @@ Rails.application.routes.draw do
   namespace :admin do
     root to: "schedules#index"
     resources :schedules
+    resources :drivers, only: [:index, :create, :update, :destroy]    
   end
 
   # Dynamic root path

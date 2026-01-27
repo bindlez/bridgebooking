@@ -27,9 +27,58 @@
     
   </head>
 
-  <body>
+<!-- app/views/layouts/application.html.erb -->
+<body class="bg-gray-50 min-h-screen font-sans">
+
+  <!-- Navbar -->
+  <nav class="bg-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-16 items-center">
+
+        <!-- Logo / Brand -->
+        <div class="flex-shrink-0">
+          <%= link_to "BridgeBooking", root_path, class: "text-2xl font-bold text-green-600" %>
+        </div>
+
+        <!-- Navigation Links -->
+        <div class="hidden md:flex space-x-4">
+          <%= link_to "My Schedule", schedules_path, class: "px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:bg-green-100 hover:text-green-700" %>
+          
+          <% if current_user&.admin? %>
+            <%= link_to "Admin Dashboard", admin_schedules_path, class: "px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:bg-green-100 hover:text-green-700" %>
+            <%= link_to "Drivers", admin_drivers_path, class: "px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:bg-green-100 hover:text-green-700" %>
+          <% end %>
+        </div>
+
+        <!-- User Menu -->
+        <div class="flex items-center space-x-4">
+          <% if current_user %>
+            <span class="text-gray-700 text-sm">Signed in as <%= current_user.email %></span>
+            <%= link_to "Logout", destroy_user_session_path, method: :delete, class: "px-3 py-2 rounded-md text-sm font-medium text-white bg-red-500 hover:bg-red-600" %>
+          <% else %>
+            <%= link_to "Login", new_user_session_path, class: "px-3 py-2 rounded-md text-sm font-medium text-white bg-green-500 hover:bg-green-600" %>
+          <% end %>
+        </div>
+
+        <!-- Mobile menu button -->
+        <div class="-mr-2 flex md:hidden">
+          <button type="button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white hover:bg-green-500 focus:outline-none focus:bg-green-500 focus:text-white" aria-expanded="false">
+            <!-- Heroicon menu -->
+            <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page content -->
+  <div class="py-6">
          <p class="notice"><%= notice %></p>
-       <p class="alert"><%= alert %></p>
+       <p class="alert"><%= alert %></p>  
     <%= yield %>
-  </body>
+  </div>
+</body>
 </html>

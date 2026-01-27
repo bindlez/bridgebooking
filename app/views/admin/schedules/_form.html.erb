@@ -1,0 +1,9 @@
+<div>
+  <%= f.label :driver_id, "Driver", class: "block font-semibold" %>
+  <%= f.collection_select :driver_id,
+        Driver.where(active: true),
+        :id,
+        :name,
+        { include_blank: "Unassigned" },
+        class: "w-full border rounded px-2 py-1" %>
+</div>

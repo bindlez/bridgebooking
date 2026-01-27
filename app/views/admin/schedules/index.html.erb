@@ -1,67 +1,161 @@
-<div class="max-w-6xl mx-auto px-4 py-6">
+<div class="max-w-7xl mx-auto px-4 py-6">
 
-  <!-- Header -->
-  <div class="flex items-center justify-between mb-6">
-    <h1 class="text-3xl font-bold">
-      <%= @date.strftime("%B %Y") %>
-    </h1>
+  <!-- ========================= -->
+  <!-- 📱 MOBILE WEEK VIEW -->
+  <!-- ========================= -->
+  <div class="md:hidden space-y-4">
 
-    <div class="space-x-2">
+    <div class="flex justify-between items-center mb-4">
       <%= link_to "←",
-          schedules_path(month: (@date - 1.month).to_s),
-          class: "px-3 py-2 rounded bg-gray-200 hover:bg-gray-300" %>
+          admin_schedules_path(date: @week_start - 1.week),
+          class: "px-3 py-2 bg-gray-200 rounded" %>
+
+      <div class="font-bold">
+        Week of <%= @week_start.strftime("%b %d") %>
+      </div>
 
       <%= link_to "→",
-          schedules_path(month: (@date + 1.month).to_s),
-          class: "px-3 py-2 rounded bg-gray-200 hover:bg-gray-300" %>
+          admin_schedules_path(date: @week_start + 1.week),
+          class: "px-3 py-2 bg-gray-200 rounded" %>
     </div>
+
+    <% (@week_start..@week_end).each do |day| %>
+      <% schedules = @schedules[day] || [] %>
+
+      <div class="bg-white rounded shadow p-3">
+        <div class="font-semibold mb-2">
+          <%= day.strftime("%A, %b %d") %>
+        </div>
+
+        <% if schedules.any? %>
+          <% schedules.each do |schedule| %>
+            <div class="border rounded p-2 mb-2 text-sm">
+
+              <div class="font-semibold">
+                <%= schedule.pickup_time.strftime("%I:%M %p") %>
+                →
+                <%= schedule.dropoff_time.strftime("%I:%M %p") %>
+              </div>
+
+              <div class="text-xs text-gray-600">
+                Client: <%= schedule.user.email %>
+              </div>
+
+              <% if schedule.locked? %>
+                <div class="text-xs text-gray-500 mt-1">🔒 Locked</div>
+              <% else %>
+                <%= form_with model: schedule,
+                    url: admin_schedule_path(schedule),
+                    method: :patch,
+                    local: true do |f| %>
+
+                  <%= f.collection_select :driver_id,
+                      @drivers,
+                      :id,
+                      :name,
+                      { include_blank: "Unassigned" },
+                      class: "mt-2 w-full text-sm border rounded px-2 py-1" %>
+
+                  <%= f.submit "Save",
+                      class: "mt-2 w-full bg-blue-600 text-white rounded py-1" %>
+                <% end %>
+              <% end %>
+
+            </div>
+          <% end %>
+        <% else %>
+          <div class="text-xs text-gray-400">No rides</div>
+        <% end %>
+      </div>
+    <% end %>
   </div>
 
-  <!-- Calendar -->
-  <div class="grid grid-cols-7 gap-px bg-gray-300 rounded overflow-hidden">
-    <% %w[Sun Mon Tue Wed Thu Fri Sat].each do |day_name| %>
-      <div class="bg-gray-100 text-center font-semibold py-2">
-        <%= day_name %>
+  <!-- ========================= -->
+  <!-- 🖥️ DESKTOP MONTH VIEW -->
+  <!-- ========================= -->
+  <div class="hidden md:block">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-6">
+      <h1 class="text-3xl font-bold">
+        <%= @date.strftime("%B %Y") %>
+      </h1>
+
+      <div class="space-x-2">
+        <%= link_to "←",
+            admin_schedules_path(month: (@date - 1.month).to_s),
+            class: "px-3 py-2 rounded bg-gray-200 hover:bg-gray-300" %>
+
+        <%= link_to "→",
+            admin_schedules_path(month: (@date + 1.month).to_s),
+            class: "px-3 py-2 rounded bg-gray-200 hover:bg-gray-300" %>
       </div>
-    <% end %>
+    </div>
 
-    <% calendar_days(@date).each do |day| %>
-      <% schedules_for_day = @schedules[day] || [] %>
+    <!-- Calendar -->
+    <div class="grid grid-cols-7 gap-px bg-gray-300 rounded overflow-hidden">
 
-      <div class="
-        bg-white min-h-[120px] p-2 relative
-        <%= 'bg-gray-50 text-gray-400' if day.month != @date.month %>
-        <%= 'ring-2 ring-green-400 bg-green-50' if schedules_for_day.any? %>
-      ">
-
-        <!-- Date -->
-        <div class="flex justify-between items-start">
-          <span class="font-bold"><%= day.day %></span>
-
-          <%= link_to "+",
-              new_schedule_path(date: day),
-              class: "text-sm text-blue-500 hover:text-blue-700" %>
+      <% %w[Sun Mon Tue Wed Thu Fri Sat].each do |day_name| %>
+        <div class="bg-gray-100 text-center font-semibold py-2">
+          <%= day_name %>
         </div>
+      <% end %>
 
-        <!-- Day of week (auto) -->
-        <div class="text-xs text-gray-500">
-          <%= day.strftime("%A") %>
-        </div>
+      <% calendar_days(@date).each do |day| %>
+        <% schedules = @schedules[day] || [] %>
 
-        <!-- Appointments -->
-        <% schedules_for_day.each do |schedule| %>
-          <div class="mt-2 text-xs bg-green-500 text-white rounded px-2 py-1">
-            <%= schedule.pickup_time.strftime("%I:%M %p") %>
-            →
-            <%= schedule.dropoff_time.strftime("%I:%M %p") %>
+        <div class="
+          bg-white min-h-[140px] p-2
+          <%= 'bg-gray-50 text-gray-400' if day.month != @date.month %>
+          <%= 'ring-2 ring-blue-400 bg-blue-50' if schedules.any? %>
+        ">
 
-            <% if schedule.next_day? %>
-              <span class="ml-1">↪ next day</span>
-            <% end %>
+          <div class="flex justify-between items-start">
+            <span class="font-bold"><%= day.day %></span>
           </div>
-        <% end %>
 
-      </div>
-    <% end %>
+          <div class="text-xs text-gray-500 mb-1">
+            <%= day.strftime("%A") %>
+          </div>
+
+          <% schedules.each do |schedule| %>
+            <div class="mt-2 text-xs rounded px-2 py-1 border">
+
+              <div class="font-semibold">
+                <%= schedule.pickup_time.strftime("%I:%M %p") %>
+                →
+                <%= schedule.dropoff_time.strftime("%I:%M %p") %>
+              </div>
+
+              <div class="text-gray-600">
+                Client: <%= schedule.user.email %>
+              </div>
+
+              <% if !schedule.locked? %>
+                <div class="text-gray-400 italic mt-1">🔒 Locked</div>
+              <% else %>
+                <%= form_with model: schedule,
+                    url: admin_schedule_path(schedule),
+                    method: :patch,
+                    local: true do |f| %>
+
+                  <%= f.collection_select :driver_id,
+                      @drivers,
+                      :id,
+                      :name,
+                      { include_blank: "Unassigned" },
+                      class: "mt-1 w-full border rounded px-1 py-1 text-xs" %>
+
+                  <%= f.submit "Save",
+                      class: "mt-1 w-full bg-blue-600 text-white rounded py-1 text-xs" %>
+                <% end %>
+              <% end %>
+
+            </div>
+          <% end %>
+
+        </div>
+      <% end %>
+    </div>
   </div>
 </div>
