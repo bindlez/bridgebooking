@@ -24,16 +24,15 @@ You need Ruby from `.ruby-version` and SQLite.
 
 ```sh
 bin/setup            # install gems, prepare the database
-bin/rails db:seed    # add the sample data
 bin/dev
 ```
 
-Open <http://localhost:3000>. The seed file prints the admin account it creates.
-
-Without `bin/dev`, run the server directly:
+Open <http://localhost:3000>. There is no seed data: sign up, then set the
+`admin` flag on your user in the Rails console to reach `/admin`.
 
 ```sh
-bin/rails server
+bin/rails console
+> User.first.update(admin: true)
 ```
 
 ## Tests and checks
@@ -43,7 +42,9 @@ bin/rails test       # unit and integration tests
 bin/rubocop          # style
 ```
 
-The same two commands run in `.github/workflows/ci.yml` on every push.
+The CI workflow runs five jobs on every push: a Ruby security scan
+(`brakeman`), a gem audit (`bundler-audit`), a JavaScript audit
+(`importmap audit`), RuboCop and the test suite, plus the system tests.
 
 ## Deploy
 
