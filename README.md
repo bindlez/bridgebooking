@@ -1,24 +1,62 @@
-# README
+# Bridge Booking
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+**A small Rails application for booking drivers to scheduled trips.**
 
-Things you may want to cover:
+An administrator creates trips in batches, assigns a driver, and exports the
+day as a CSV. Drivers sign in and see their own schedule.
 
-* Ruby version
+Built with Ruby on Rails 8.1, SQLite, Hotwire (Turbo and Stimulus) and Devise.
+It ships with a Dockerfile, Kamal deploy hooks and a GitHub Actions workflow.
 
-* System dependencies
+## What it does
 
-* Configuration
+| Area | Routes | What it does |
+|---|---|---|
+| Admin schedules | `/admin/schedules` | List, show, edit, update and destroy a trip |
+| Batch create | `/admin/schedules/new_batch` | Create many trips at once, then export them as CSV |
+| Admin drivers | `/admin/drivers` | List, show, create, update and destroy a driver |
+| Driver view | `/schedules` | The signed-in driver's own trips |
+| Root | `/` | Sends an admin to `/admin`, a driver to their schedule, a guest to sign-in |
 
-* Database creation
+## Run it locally
 
-* Database initialization
+You need Ruby from `.ruby-version` and SQLite.
 
-* How to run the test suite
+```sh
+bin/setup            # install gems, prepare the database
+bin/rails db:seed    # add the sample data
+bin/dev
+```
 
-* Services (job queues, cache servers, search engines, etc.)
+Open <http://localhost:3000>. The seed file prints the admin account it creates.
 
-* Deployment instructions
+Without `bin/dev`, run the server directly:
 
-* ...
+```sh
+bin/rails server
+```
+
+## Tests and checks
+
+```sh
+bin/rails test       # unit and integration tests
+bin/rubocop          # style
+```
+
+The same two commands run in `.github/workflows/ci.yml` on every push.
+
+## Deploy
+
+The app is set up for Kamal: `Dockerfile`, `.kamal/` deploy hooks and
+`.kamal/secrets`. Production uses its own SQLite database file under `storage/`,
+so a deploy needs a persistent volume.
+
+## Status
+
+Early build. The admin side works end to end; the driver side and the booking
+rules are still simple. There is no live demo, because the app needs a database
+and a login.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
